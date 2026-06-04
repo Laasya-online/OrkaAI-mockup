@@ -1,0 +1,1013 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>OrkaAI — Tech Stack Intelligence</title>
+<style>
+  :root {
+    --navy: #0E2747;
+    --navy-2: #14315a;
+    --blue: #1F8FE0;
+    --blue-2: #3FA9F5;
+    --teal: #14B8A6;
+    --teal-2: #2CD4BC;
+    --teal-soft: #E6FBF7;
+    --blue-soft: #E8F2FC;
+    --bg-1: #EEF3FA;
+    --bg-2: #F4F9FE;
+    --text: #0E2747;
+    --text-2: #2a3a55;
+    --muted: #6b7689;
+    --line: #E2E8F0;
+    --line-strong: #CBD5E1;
+    --glass: rgba(255,255,255,0.72);
+    --glass-strong: rgba(255,255,255,0.88);
+    --shadow-sm: 0 1px 2px rgba(14,39,71,.05), 0 4px 14px rgba(14,39,71,.05);
+    --shadow: 0 6px 18px rgba(14,39,71,.07), 0 24px 50px rgba(14,39,71,.08);
+    --shadow-lg: 0 18px 50px rgba(14,39,71,.14), 0 6px 18px rgba(14,39,71,.06);
+    --radius-sm: 10px;
+    --radius: 16px;
+    --radius-lg: 22px;
+    --radius-xl: 28px;
+  }
+
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0;
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    line-height: 1.5;
+    background:
+      radial-gradient(60% 50% at 80% 0%, rgba(20,184,166,.18), transparent 70%),
+      radial-gradient(60% 60% at 0% 30%, rgba(31,143,224,.18), transparent 70%),
+      radial-gradient(50% 60% at 80% 100%, rgba(31,143,224,.12), transparent 70%),
+      linear-gradient(180deg, var(--bg-1), var(--bg-2));
+    min-height: 100vh;
+  }
+
+  /* ---------- LAYOUT SHELL ---------- */
+  .app {
+    display: grid;
+    grid-template-columns: 240px 1fr;
+    min-height: 100vh;
+    padding-bottom: 96px; /* dock space */
+  }
+
+  /* ---------- SIDEBAR ---------- */
+  .sidebar {
+    padding: 22px 16px 22px 18px;
+    border-right: 1px solid rgba(226,232,240,.6);
+    background: rgba(255,255,255,.5);
+    backdrop-filter: blur(20px) saturate(180%);
+    -webkit-backdrop-filter: blur(20px) saturate(180%);
+    display: flex; flex-direction: column; gap: 18px;
+    position: sticky; top: 0; height: 100vh;
+  }
+
+  .brand {
+    display: flex; align-items: center; gap: 10px;
+    padding: 4px 6px 12px;
+    border-bottom: 1px solid var(--line);
+  }
+  .brand-mark { width: 30px; height: 30px; }
+  .brand-mark svg { display: block; width: 100%; height: 100%; }
+  .brand-name {
+    font-weight: 800; font-size: 17px; letter-spacing: -0.01em;
+    color: var(--navy);
+  }
+  .brand-name b { color: var(--teal); font-weight: 800; }
+
+  .user-chip {
+    display: flex; align-items: center; gap: 10px;
+    padding: 10px;
+    border-radius: 12px;
+    background: var(--glass-strong);
+    border: 1px solid rgba(255,255,255,0.6);
+    box-shadow: var(--shadow-sm);
+  }
+  .avatar {
+    width: 34px; height: 34px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--navy), var(--blue));
+    color: #fff; font-weight: 700; font-size: 12.5px;
+    display: flex; align-items: center; justify-content: center;
+    letter-spacing: -0.01em;
+  }
+  .user-name { font-size: 13px; font-weight: 700; line-height: 1.2; color: var(--navy); }
+  .user-role { font-size: 11px; color: var(--muted); }
+
+  .nav-section { display: flex; flex-direction: column; gap: 2px; }
+  .nav-label {
+    font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.1em;
+    color: var(--muted); padding: 6px 10px 4px; font-weight: 700;
+  }
+  .nav-item {
+    display: flex; align-items: center; gap: 10px;
+    padding: 8px 10px; border-radius: 9px;
+    font-size: 13px; color: var(--text-2);
+    cursor: pointer;
+    transition: background .15s ease, color .15s ease;
+  }
+  .nav-item .ni {
+    width: 20px; height: 20px; border-radius: 6px;
+    display: inline-flex; align-items: center; justify-content: center;
+    background: rgba(255,255,255,.6);
+    color: var(--blue);
+    font-size: 12px; font-weight: 700;
+    border: 1px solid var(--line);
+  }
+  .nav-item:hover { background: rgba(255,255,255,.7); }
+  .nav-item.active {
+    background: linear-gradient(135deg, rgba(31,143,224,.10), rgba(20,184,166,.10));
+    color: var(--navy);
+    font-weight: 700;
+    border: 1px solid rgba(31,143,224,.18);
+  }
+  .nav-item.active .ni { background: linear-gradient(135deg, var(--blue), var(--teal)); color: #fff; border-color: transparent; }
+  .nav-item .badge {
+    margin-left: auto;
+    font-size: 10.5px; font-weight: 700;
+    background: var(--teal);
+    color: #fff;
+    border-radius: 999px;
+    padding: 2px 7px;
+  }
+
+  .sidebar-foot { margin-top: auto; padding-top: 12px; border-top: 1px solid var(--line); }
+  .upgrade {
+    background: linear-gradient(135deg, var(--navy), var(--navy-2));
+    color: #fff;
+    border-radius: 14px;
+    padding: 14px;
+    box-shadow: var(--shadow);
+    position: relative;
+    overflow: hidden;
+  }
+  .upgrade::before {
+    content: ""; position: absolute; inset: 0;
+    background: radial-gradient(60% 80% at 100% 0%, rgba(20,184,166,.30), transparent 70%);
+  }
+  .upgrade .label { position: relative; font-size: 10.5px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--teal-2); font-weight: 700; }
+  .upgrade .title { position: relative; font-size: 14px; font-weight: 700; margin: 4px 0 8px; }
+  .upgrade .copy { position: relative; font-size: 12px; color: rgba(255,255,255,.78); margin-bottom: 12px; }
+  .upgrade button {
+    position: relative;
+    background: var(--teal); color: var(--navy);
+    border: 0; border-radius: 8px;
+    padding: 7px 12px; font-weight: 700; font-size: 12px;
+    cursor: pointer; width: 100%;
+    transition: transform .15s ease;
+  }
+  .upgrade button:hover { transform: translateY(-1px); }
+
+  /* ---------- MAIN ---------- */
+  .main { padding: 22px 28px 12px; }
+
+  .topbar {
+    display: flex; align-items: center; gap: 14px;
+    margin-bottom: 22px;
+  }
+  .search {
+    flex: 1; max-width: 540px;
+    display: flex; align-items: center; gap: 10px;
+    background: var(--glass);
+    border: 1px solid rgba(255,255,255,0.6);
+    border-radius: 12px;
+    padding: 9px 14px;
+    backdrop-filter: blur(20px) saturate(180%);
+    -webkit-backdrop-filter: blur(20px) saturate(180%);
+    box-shadow: var(--shadow-sm);
+  }
+  .search input {
+    flex: 1; border: 0; outline: 0;
+    background: transparent;
+    font-size: 13.5px; color: var(--text);
+    font-family: inherit;
+  }
+  .search input::placeholder { color: var(--muted); }
+  .kbd {
+    font-size: 10.5px; color: var(--muted);
+    background: #fff; border: 1px solid var(--line);
+    padding: 2px 6px; border-radius: 5px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+  .topbar-actions { display: flex; align-items: center; gap: 8px; margin-left: auto; }
+  .icon-btn {
+    width: 34px; height: 34px; border-radius: 10px;
+    border: 1px solid rgba(255,255,255,0.6);
+    background: var(--glass);
+    color: var(--text-2);
+    font-size: 14px;
+    cursor: pointer;
+    display: inline-flex; align-items: center; justify-content: center;
+    backdrop-filter: blur(14px);
+  }
+  .icon-btn:hover { background: #fff; color: var(--navy); }
+  .icon-btn.dot { position: relative; }
+  .icon-btn.dot::after { content: ""; position: absolute; top: 6px; right: 7px; width: 7px; height: 7px; border-radius: 50%; background: var(--teal); border: 1.5px solid #fff; }
+
+  .greeting { margin-bottom: 22px; }
+  .greeting h1 {
+    font-size: clamp(26px, 3vw, 34px);
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    margin: 0 0 4px;
+    color: var(--navy);
+  }
+  .greeting h1 .wave { display: inline-block; transform-origin: 70% 70%; animation: wave 2.4s ease-in-out infinite; }
+  @keyframes wave { 0%,60%,100% { transform: rotate(0); } 10% { transform: rotate(14deg); } 20% { transform: rotate(-8deg); } 30% { transform: rotate(14deg); } 40% { transform: rotate(-4deg); } 50% { transform: rotate(10deg); } }
+  .greeting p { margin: 0; color: var(--muted); font-size: 14.5px; }
+  .greeting .meta { display: inline-flex; align-items: center; gap: 6px; margin-left: 10px; font-size: 12.5px; color: var(--muted); }
+  .greeting .meta::before { content: "•"; color: var(--line-strong); }
+
+  /* ---------- BENTO GRID ---------- */
+  .bento {
+    display: grid;
+    grid-template-columns: 1.4fr 1fr;
+    grid-template-rows: auto auto;
+    gap: 18px;
+  }
+  .bento .card.chat { grid-column: 1 / -1; }
+
+  .card {
+    background: var(--glass);
+    border: 1px solid rgba(255,255,255,0.6);
+    border-radius: var(--radius-lg);
+    padding: 22px;
+    backdrop-filter: blur(24px) saturate(180%);
+    -webkit-backdrop-filter: blur(24px) saturate(180%);
+    box-shadow: var(--shadow);
+    position: relative;
+    overflow: hidden;
+  }
+  .card-head {
+    display: flex; align-items: center; gap: 10px; margin-bottom: 14px;
+  }
+  .card-icon {
+    width: 36px; height: 36px; border-radius: 10px;
+    display: inline-flex; align-items: center; justify-content: center;
+    background: linear-gradient(135deg, var(--blue), var(--teal));
+    color: #fff;
+    font-size: 16px;
+    box-shadow: 0 4px 10px rgba(31,143,224,.22);
+  }
+  .card-title { margin: 0; font-size: 15px; font-weight: 800; letter-spacing: -0.005em; color: var(--navy); }
+  .card-sub { margin: 0; font-size: 12px; color: var(--muted); }
+  .card-tag {
+    margin-left: auto;
+    font-size: 10.5px; font-weight: 700;
+    text-transform: uppercase; letter-spacing: 0.1em;
+    background: var(--teal-soft); color: #0F766E;
+    padding: 4px 8px; border-radius: 999px;
+  }
+
+  /* ---------- CARD 1 — Capabilities Audit ---------- */
+  .strength {
+    display: flex; align-items: flex-end; gap: 18px; flex-wrap: wrap;
+  }
+  .stat-big {
+    display: flex; align-items: baseline; gap: 8px;
+    line-height: 1;
+  }
+  .stat-num {
+    font-size: 56px; font-weight: 800; letter-spacing: -0.03em;
+    background: linear-gradient(135deg, var(--blue), var(--teal));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .stat-label { font-size: 14px; color: var(--text-2); font-weight: 600; }
+  .stat-delta {
+    display: inline-flex; align-items: center; gap: 4px;
+    font-size: 12.5px; color: #0F766E; font-weight: 700;
+    background: var(--teal-soft);
+    padding: 4px 8px; border-radius: 999px;
+  }
+  .stat-delta::before { content: "▲"; font-size: 9px; }
+
+  .strength-copy { font-size: 13.5px; color: var(--text-2); margin: 14px 0 16px; }
+  .strength-copy strong { color: var(--navy); font-weight: 700; }
+
+  .integ-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 6px 10px; border-radius: 999px;
+    background: #fff;
+    border: 1px solid var(--line);
+    font-size: 12px; font-weight: 600; color: var(--text-2);
+  }
+  .chip .dot {
+    width: 6px; height: 6px; border-radius: 50%;
+    background: var(--teal); box-shadow: 0 0 0 3px rgba(20,184,166,.18);
+  }
+  .chip.muted { background: transparent; color: var(--muted); }
+  .chip.muted .dot { background: var(--line-strong); box-shadow: none; }
+
+  .strength-bars { margin-top: 16px; display: flex; flex-direction: column; gap: 10px; }
+  .bar-row { display: grid; grid-template-columns: 110px 1fr 36px; align-items: center; gap: 10px; }
+  .bar-name { font-size: 12.5px; color: var(--text-2); font-weight: 600; }
+  .bar-track {
+    position: relative; height: 8px; border-radius: 999px;
+    background: rgba(31,143,224,.10);
+    overflow: hidden;
+  }
+  .bar-fill {
+    position: absolute; top: 0; left: 0; height: 100%;
+    background: linear-gradient(90deg, var(--blue), var(--teal));
+    border-radius: 999px;
+  }
+  .bar-num { font-size: 12px; color: var(--navy); font-weight: 700; text-align: right; }
+
+  /* ---------- CARD 2 — New for You ---------- */
+  .feed {
+    display: flex; flex-direction: column; gap: 12px;
+    margin-top: 4px;
+  }
+  .feed-item {
+    display: flex; gap: 12px; align-items: flex-start;
+    padding: 12px;
+    border-radius: 14px;
+    background: var(--glass-strong);
+    border: 1px solid rgba(255,255,255,0.6);
+    transition: transform .15s ease, box-shadow .15s ease;
+    cursor: pointer;
+  }
+  .feed-item:hover { transform: translateY(-1px); box-shadow: var(--shadow-sm); }
+  .feed-icon {
+    width: 36px; height: 36px; border-radius: 10px;
+    display: inline-flex; align-items: center; justify-content: center;
+    color: #fff; font-weight: 800; font-size: 11px;
+    flex-shrink: 0;
+    box-shadow: 0 3px 8px rgba(14,39,71,.10);
+  }
+  .fi-gem    { background: linear-gradient(135deg, #4285F4, #34A853); }
+  .fi-hub    { background: linear-gradient(135deg, #FF7A59, #FF9D7B); }
+  .fi-slack  { background: linear-gradient(135deg, #4A154B, #ECB22E); }
+  .fi-notion { background: linear-gradient(135deg, #1f1f1f, #5b5b5b); }
+  .fi-zoom   { background: linear-gradient(135deg, #2D8CFF, #4F9CFF); }
+  .feed-body { flex: 1; min-width: 0; }
+  .feed-source {
+    display: flex; align-items: center; gap: 8px;
+    font-size: 11.5px; color: var(--muted); font-weight: 600;
+    margin-bottom: 2px;
+  }
+  .feed-source .pill {
+    font-size: 9.5px; font-weight: 800; letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 2px 6px; border-radius: 4px;
+    background: var(--blue-soft); color: var(--blue);
+  }
+  .feed-source .pill.new { background: var(--teal-soft); color: #0F766E; }
+  .feed-title { font-size: 13.5px; font-weight: 700; color: var(--navy); margin: 0 0 2px; line-height: 1.3; }
+  .feed-desc { font-size: 12px; color: var(--text-2); margin: 0; }
+  .feed-time { font-size: 11px; color: var(--muted); white-space: nowrap; flex-shrink: 0; }
+
+  /* ---------- CARD 3 — Team ROI Dashboard ---------- */
+  .roi-grid {
+    display: grid;
+    grid-template-columns: 1.4fr 1fr;
+    gap: 18px;
+  }
+  .roi-chart { display: flex; flex-direction: column; gap: 10px; margin-top: 6px; }
+  .roi-row { display: grid; grid-template-columns: 100px 1fr 50px; align-items: center; gap: 10px; }
+  .roi-name {
+    display: flex; align-items: center; gap: 8px;
+    font-size: 12.5px; color: var(--text-2); font-weight: 600;
+  }
+  .roi-avatar {
+    width: 22px; height: 22px; border-radius: 50%;
+    color: #fff; font-size: 10px; font-weight: 700;
+    display: inline-flex; align-items: center; justify-content: center;
+  }
+  .av-1 { background: linear-gradient(135deg, var(--navy), var(--blue)); }
+  .av-2 { background: linear-gradient(135deg, #F4B400, #FF8A3D); }
+  .av-3 { background: linear-gradient(135deg, #34A853, #14B8A6); }
+  .av-4 { background: linear-gradient(135deg, #7C5CFF, #5B6CFF); }
+  .av-5 { background: linear-gradient(135deg, #EA4335, #FF5C8D); }
+  .av-6 { background: linear-gradient(135deg, #1ABC9C, #2F80ED); }
+
+  .roi-bar { position: relative; height: 10px; border-radius: 999px; background: rgba(14,39,71,.06); overflow: hidden; }
+  .roi-fill {
+    position: absolute; top: 0; left: 0; height: 100%;
+    background: linear-gradient(90deg, var(--blue), var(--teal));
+    border-radius: 999px;
+  }
+  .roi-fill.low { background: linear-gradient(90deg, #FFB259, #FF8A3D); }
+  .roi-fill.zero { background: linear-gradient(90deg, #EA4335, #ff7a72); }
+  .roi-num { font-size: 12px; color: var(--navy); font-weight: 700; text-align: right; }
+
+  .insights {
+    background: linear-gradient(180deg, rgba(255,255,255,.65), rgba(255,255,255,.45));
+    border: 1px solid rgba(255,255,255,0.7);
+    border-radius: 14px;
+    padding: 14px;
+  }
+  .insights-head {
+    display: flex; align-items: center; gap: 8px;
+    font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase;
+    color: var(--muted); font-weight: 700;
+    margin-bottom: 10px;
+  }
+  .insights-head::before {
+    content: "✨"; font-size: 13px;
+  }
+  .insight-item {
+    background: #fff; border: 1px solid var(--line);
+    border-radius: 12px; padding: 12px;
+    display: flex; gap: 10px;
+    margin-bottom: 8px;
+  }
+  .insight-item:last-child { margin-bottom: 0; }
+  .insight-tag {
+    font-size: 9.5px; font-weight: 800; letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 3px 7px; border-radius: 5px;
+    height: fit-content; flex-shrink: 0;
+  }
+  .insight-tag.warn { background: #FFF4E5; color: #B86A00; }
+  .insight-tag.save { background: #FEECEC; color: #B83A2C; }
+  .insight-tag.up   { background: var(--teal-soft); color: #0F766E; }
+  .insight-body { flex: 1; }
+  .insight-title { font-size: 12.5px; font-weight: 700; color: var(--navy); margin: 0 0 2px; }
+  .insight-copy { font-size: 11.5px; color: var(--text-2); margin: 0; line-height: 1.4; }
+
+  /* ---------- CARD 4 — Tech Stack Companion (Chat) ---------- */
+  .chat .card-icon { background: linear-gradient(135deg, var(--teal), var(--blue)); }
+  .chat-stage {
+    display: grid;
+    grid-template-columns: 1fr 1.1fr;
+    gap: 18px;
+    align-items: stretch;
+  }
+  .chat-thread {
+    display: flex; flex-direction: column; gap: 12px;
+  }
+  .msg {
+    display: flex; gap: 10px; align-items: flex-start;
+  }
+  .msg-avatar {
+    width: 30px; height: 30px; border-radius: 9px;
+    display: inline-flex; align-items: center; justify-content: center;
+    font-weight: 800; font-size: 11px;
+    color: #fff;
+    flex-shrink: 0;
+  }
+  .msg.user .msg-avatar { background: linear-gradient(135deg, var(--navy), var(--blue)); }
+  .msg.ai .msg-avatar { background: linear-gradient(135deg, var(--blue), var(--teal)); padding: 5px; }
+  .msg.ai .msg-avatar svg { width: 100%; height: 100%; }
+  .msg-bubble {
+    padding: 12px 14px;
+    border-radius: 14px;
+    font-size: 13px;
+    line-height: 1.45;
+  }
+  .msg.user .msg-bubble {
+    background: var(--blue-soft);
+    color: var(--navy);
+    border: 1px solid rgba(31,143,224,.20);
+  }
+  .msg.ai .msg-bubble {
+    background: #fff;
+    color: var(--text-2);
+    border: 1px solid var(--line);
+    box-shadow: var(--shadow-sm);
+  }
+  .msg-bubble strong { color: var(--navy); }
+
+  .chat-input {
+    margin-top: 12px;
+    display: flex; align-items: center; gap: 10px;
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 10px 12px;
+    box-shadow: var(--shadow-sm);
+  }
+  .chat-input input {
+    flex: 1; border: 0; outline: 0;
+    background: transparent;
+    font-size: 13px; color: var(--text);
+    font-family: inherit;
+  }
+  .chat-send {
+    background: linear-gradient(135deg, var(--blue), var(--teal));
+    color: #fff; border: 0;
+    width: 32px; height: 32px; border-radius: 9px;
+    cursor: pointer;
+    display: inline-flex; align-items: center; justify-content: center;
+    font-size: 14px; font-weight: 700;
+    box-shadow: 0 4px 10px rgba(31,143,224,.30);
+  }
+  .chat-suggest {
+    margin-top: 10px;
+    display: flex; flex-wrap: wrap; gap: 6px;
+  }
+  .chat-suggest .chip {
+    cursor: pointer;
+    background: rgba(255,255,255,.7);
+    transition: border-color .15s ease, color .15s ease;
+  }
+  .chat-suggest .chip:hover { border-color: var(--blue); color: var(--blue); }
+
+  /* AI guidance card */
+  .guidance {
+    background: linear-gradient(180deg, #fff, var(--bg-2));
+    border: 1px solid rgba(31,143,224,.18);
+    border-radius: 16px;
+    padding: 16px;
+    box-shadow: var(--shadow-sm);
+    display: flex; flex-direction: column; gap: 10px;
+  }
+  .guidance-head {
+    display: flex; align-items: center; gap: 8px;
+    font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase;
+    color: var(--blue); font-weight: 800;
+  }
+  .guidance-title { font-size: 14px; font-weight: 800; color: var(--navy); margin: 0; }
+  .compat-row {
+    display: grid; grid-template-columns: 1fr auto;
+    align-items: center; gap: 10px;
+    padding: 9px 12px;
+    border-radius: 10px;
+    background: #fff;
+    border: 1px solid var(--line);
+    font-size: 12.5px;
+  }
+  .compat-row .label { color: var(--text-2); font-weight: 600; }
+  .compat-row .verdict {
+    font-size: 11px; font-weight: 800;
+    padding: 4px 8px; border-radius: 999px;
+    letter-spacing: 0.04em;
+  }
+  .v-improves { background: var(--teal-soft); color: #0F766E; }
+  .v-replaces { background: var(--blue-soft); color: var(--blue); }
+  .v-inhibits { background: #FEECEC; color: #B83A2C; }
+  .guidance-foot {
+    font-size: 12px; color: var(--text-2);
+    padding-top: 6px; border-top: 1px dashed var(--line);
+  }
+  .guidance-foot strong { color: var(--navy); }
+
+  /* ---------- DOCK ---------- */
+  .dock-wrap {
+    position: fixed; bottom: 22px; left: 0; right: 0;
+    display: flex; justify-content: center; pointer-events: none;
+    z-index: 50;
+  }
+  .dock {
+    pointer-events: auto;
+    display: flex; align-items: center; gap: 8px;
+    padding: 10px 12px;
+    background: rgba(255,255,255,.65);
+    border: 1px solid rgba(255,255,255,0.7);
+    border-radius: 22px;
+    backdrop-filter: blur(28px) saturate(200%);
+    -webkit-backdrop-filter: blur(28px) saturate(200%);
+    box-shadow: 0 20px 50px rgba(14,39,71,.18), 0 4px 14px rgba(14,39,71,.08);
+  }
+  .dock-icon {
+    width: 44px; height: 44px; border-radius: 12px;
+    background: linear-gradient(135deg, var(--navy), var(--blue));
+    padding: 8px;
+    display: inline-flex; align-items: center; justify-content: center;
+    box-shadow: 0 4px 10px rgba(14,39,71,.20);
+    transition: transform .18s cubic-bezier(.34,1.56,.64,1);
+    cursor: pointer;
+    position: relative;
+  }
+  .dock-icon svg { width: 100%; height: 100%; }
+  .dock-icon:hover { transform: translateY(-8px) scale(1.12); }
+  .dock-icon.active::after {
+    content: ""; position: absolute; bottom: -7px;
+    left: 50%; transform: translateX(-50%);
+    width: 4px; height: 4px; border-radius: 50%;
+    background: var(--text);
+  }
+  .dock-icon.ai {
+    background: linear-gradient(135deg, var(--blue), var(--teal));
+    box-shadow: 0 0 0 2px rgba(20,184,166,.20), 0 6px 16px rgba(20,184,166,.30);
+  }
+  .dock-divider { width: 1px; height: 32px; background: rgba(14,39,71,.12); margin: 0 4px; }
+
+  .dock-tip {
+    position: absolute; bottom: 56px; left: 50%; transform: translateX(-50%);
+    background: var(--navy); color: #fff;
+    font-size: 11px; font-weight: 600;
+    padding: 4px 8px; border-radius: 6px;
+    white-space: nowrap;
+    opacity: 0; pointer-events: none;
+    transition: opacity .15s ease, transform .15s ease;
+  }
+  .dock-icon:hover .dock-tip { opacity: 1; transform: translateX(-50%) translateY(-2px); }
+
+  /* ---------- RESPONSIVE ---------- */
+  @media (max-width: 1100px) {
+    .bento { grid-template-columns: 1fr; }
+    .bento .card.pulse { order: 2; }
+    .roi-grid { grid-template-columns: 1fr; }
+    .chat-stage { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 760px) {
+    .app { grid-template-columns: 1fr; }
+    .sidebar { position: relative; height: auto; flex-direction: column; padding: 14px; }
+    .main { padding: 18px; }
+    .stat-num { font-size: 42px; }
+    .dock { padding: 8px; gap: 6px; }
+    .dock-icon { width: 38px; height: 38px; padding: 7px; }
+  }
+</style>
+</head>
+<body>
+
+  <!-- Reusable inline SVG defs hidden -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <linearGradient id="orkaAI-grad" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stop-color="#1F8FE0"/>
+        <stop offset="100%" stop-color="#14B8A6"/>
+      </linearGradient>
+      <linearGradient id="orka-grad" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stop-color="#1F8FE0"/>
+        <stop offset="100%" stop-color="#3FA9F5"/>
+      </linearGradient>
+      <symbol id="orka-mark" viewBox="0 0 64 64">
+        <path d="M32 8a24 24 0 1 0 24 24 4 4 0 0 0-8 0 16 16 0 1 1-16-16 4 4 0 0 0 0-8Z" fill="currentColor"/>
+        <path d="M30 6c1 9-2 17-9 22-2 1-2 4 0 5 8 1 17-4 21-13 2-5-3-15-12-14Z" fill="#0E2747"/>
+      </symbol>
+    </defs>
+  </svg>
+
+  <div class="app">
+
+    <!-- =================== SIDEBAR =================== -->
+    <aside class="sidebar">
+      <div class="brand">
+        <span class="brand-mark">
+          <svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
+            <path d="M32 8a24 24 0 1 0 24 24 4 4 0 0 0-8 0 16 16 0 1 1-16-16 4 4 0 0 0 0-8Z" fill="url(#orkaAI-grad)"/>
+            <path d="M30 6c1 9-2 17-9 22-2 1-2 4 0 5 8 1 17-4 21-13 2-5-3-15-12-14Z" fill="#0E2747"/>
+          </svg>
+        </span>
+        <div class="brand-name">Orka<b>AI</b></div>
+      </div>
+
+      <div class="user-chip">
+        <div class="avatar">PX</div>
+        <div>
+          <div class="user-name">PROJXON</div>
+          <div class="user-role">Phelan · Founder</div>
+        </div>
+      </div>
+
+      <div class="nav-section">
+        <div class="nav-label">Workspace</div>
+        <div class="nav-item active"><span class="ni">⌂</span>Home</div>
+        <div class="nav-item"><span class="ni">▦</span>My Apps <span class="badge">8</span></div>
+        <div class="nav-item"><span class="ni">⊕</span>Discover</div>
+        <div class="nav-item"><span class="ni">◷</span>Activity <span class="badge">3</span></div>
+      </div>
+
+      <div class="nav-section">
+        <div class="nav-label">Intelligence</div>
+        <div class="nav-item"><span class="ni">✦</span>Capabilities</div>
+        <div class="nav-item"><span class="ni">↗</span>Team ROI</div>
+        <div class="nav-item"><span class="ni">∼</span>Companion</div>
+      </div>
+
+      <div class="sidebar-foot">
+        <div class="upgrade">
+          <div class="label">OrkaOS</div>
+          <div class="title">Unlock the Control Center</div>
+          <div class="copy">Connect 1 more module to activate dashboards, automations, and white-label.</div>
+          <button>Upgrade →</button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- =================== MAIN =================== -->
+    <main class="main">
+
+      <!-- Topbar -->
+      <div class="topbar">
+        <div class="search">
+          <span style="color:var(--muted);font-size:14px;">⌕</span>
+          <input placeholder="Ask OrkaAI anything about your stack…" />
+          <span class="kbd">⌘K</span>
+        </div>
+        <div class="topbar-actions">
+          <button class="icon-btn" title="Help">?</button>
+          <button class="icon-btn dot" title="Notifications">◔</button>
+          <div class="avatar" style="width:34px;height:34px;font-size:11px;">PX</div>
+        </div>
+      </div>
+
+      <!-- Greeting -->
+      <div class="greeting">
+        <h1>Good morning, Phelan <span class="wave">👋</span></h1>
+        <p>Here's what your tech stack has been doing for you. <span class="meta">Thursday, April 17</span></p>
+      </div>
+
+      <!-- Bento -->
+      <section class="bento">
+
+        <!-- =============== CARD 1 — Capabilities Audit =============== -->
+        <article class="card audit">
+          <div class="card-head">
+            <span class="card-icon">✦</span>
+            <div>
+              <h3 class="card-title">Current Ecosystem Strength</h3>
+              <p class="card-sub">What your stack can actually do — right now</p>
+            </div>
+            <span class="card-tag">Live</span>
+          </div>
+
+          <div class="strength">
+            <div class="stat-big">
+              <span class="stat-num">14</span>
+              <span class="stat-label">automated workflows<br/>active across 8 tools</span>
+            </div>
+            <span class="stat-delta">+3 this month</span>
+          </div>
+
+          <p class="strength-copy">Your <strong>Google Workspace + HubSpot</strong> integration powers <strong>11 of 14</strong> workflows. Two new automations are available with your existing licenses.</p>
+
+          <div class="integ-chips">
+            <span class="chip"><span class="dot"></span>Google Workspace</span>
+            <span class="chip"><span class="dot"></span>HubSpot</span>
+            <span class="chip"><span class="dot"></span>Slack</span>
+            <span class="chip"><span class="dot"></span>Notion</span>
+            <span class="chip"><span class="dot"></span>Zoom</span>
+            <span class="chip"><span class="dot"></span>OrkaHR</span>
+            <span class="chip"><span class="dot"></span>OrkaChat</span>
+            <span class="chip"><span class="dot"></span>OrkaEval</span>
+            <span class="chip muted"><span class="dot"></span>+ 2 unconnected</span>
+          </div>
+
+          <div class="strength-bars">
+            <div class="bar-row">
+              <span class="bar-name">Automations</span>
+              <span class="bar-track"><span class="bar-fill" style="width:78%;"></span></span>
+              <span class="bar-num">78%</span>
+            </div>
+            <div class="bar-row">
+              <span class="bar-name">AI features on</span>
+              <span class="bar-track"><span class="bar-fill" style="width:62%;"></span></span>
+              <span class="bar-num">62%</span>
+            </div>
+            <div class="bar-row">
+              <span class="bar-name">Integration depth</span>
+              <span class="bar-track"><span class="bar-fill" style="width:84%;"></span></span>
+              <span class="bar-num">84%</span>
+            </div>
+          </div>
+        </article>
+
+        <!-- =============== CARD 2 — Weekly Feature Pulse =============== -->
+        <article class="card pulse">
+          <div class="card-head">
+            <span class="card-icon">⚡</span>
+            <div>
+              <h3 class="card-title">New for You</h3>
+              <p class="card-sub">Updates from tools you already pay for</p>
+            </div>
+            <span class="card-tag">5 new</span>
+          </div>
+
+          <div class="feed">
+            <div class="feed-item">
+              <div class="feed-icon fi-gem">G</div>
+              <div class="feed-body">
+                <div class="feed-source">Google Workspace <span class="pill new">New</span></div>
+                <p class="feed-title">Gemini 1.5 Pro now available in Docs</p>
+                <p class="feed-desc">Long-context drafting and side-panel chat — included in your Business plan.</p>
+              </div>
+              <span class="feed-time">2d</span>
+            </div>
+
+            <div class="feed-item">
+              <div class="feed-icon fi-hub">H</div>
+              <div class="feed-body">
+                <div class="feed-source">HubSpot <span class="pill">Update</span></div>
+                <p class="feed-title">HubSpot Sales Agent 2.0 released</p>
+                <p class="feed-desc">Agentic outreach + meeting prep. Auto-enabled on your Pro seats.</p>
+              </div>
+              <span class="feed-time">4d</span>
+            </div>
+
+            <div class="feed-item">
+              <div class="feed-icon fi-slack">S</div>
+              <div class="feed-body">
+                <div class="feed-source">Slack <span class="pill">Beta</span></div>
+                <p class="feed-title">Huddles AI summaries</p>
+                <p class="feed-desc">Auto-generated transcripts and action items after each huddle.</p>
+              </div>
+              <span class="feed-time">1w</span>
+            </div>
+
+            <div class="feed-item">
+              <div class="feed-icon fi-notion">N</div>
+              <div class="feed-body">
+                <div class="feed-source">Notion <span class="pill new">New</span></div>
+                <p class="feed-title">Notion AI now writes from your wiki</p>
+                <p class="feed-desc">Q&amp;A grounded in your team's pages — no more "AI hallucinations."</p>
+              </div>
+              <span class="feed-time">1w</span>
+            </div>
+
+            <div class="feed-item">
+              <div class="feed-icon fi-zoom">Z</div>
+              <div class="feed-body">
+                <div class="feed-source">Zoom <span class="pill">Update</span></div>
+                <p class="feed-title">AI Companion: Smart recordings</p>
+                <p class="feed-desc">Automatic chapters and follow-ups synced to OrkaProject.</p>
+              </div>
+              <span class="feed-time">2w</span>
+            </div>
+          </div>
+        </article>
+
+        <!-- =============== CARD 3 — Team ROI Dashboard =============== -->
+        <article class="card roi">
+          <div class="card-head">
+            <span class="card-icon">↗</span>
+            <div>
+              <h3 class="card-title">Team ROI Dashboard</h3>
+              <p class="card-sub">Who's actually using the AI you're paying for</p>
+            </div>
+            <span class="card-tag">7 members</span>
+          </div>
+
+          <div class="roi-grid">
+            <div>
+              <div style="font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:700;margin-bottom:6px;">Usage Distribution · this week</div>
+              <div class="roi-chart">
+                <div class="roi-row">
+                  <div class="roi-name"><div class="roi-avatar av-1">PX</div>Phelan</div>
+                  <div class="roi-bar"><div class="roi-fill" style="width:92%;"></div></div>
+                  <div class="roi-num">92</div>
+                </div>
+                <div class="roi-row">
+                  <div class="roi-name"><div class="roi-avatar av-2">MR</div>Maya</div>
+                  <div class="roi-bar"><div class="roi-fill" style="width:78%;"></div></div>
+                  <div class="roi-num">78</div>
+                </div>
+                <div class="roi-row">
+                  <div class="roi-name"><div class="roi-avatar av-3">JK</div>Jordan</div>
+                  <div class="roi-bar"><div class="roi-fill" style="width:64%;"></div></div>
+                  <div class="roi-num">64</div>
+                </div>
+                <div class="roi-row">
+                  <div class="roi-name"><div class="roi-avatar av-4">SD</div>Sam</div>
+                  <div class="roi-bar"><div class="roi-fill zero" style="width:8%;"></div></div>
+                  <div class="roi-num">8</div>
+                </div>
+                <div class="roi-row">
+                  <div class="roi-name"><div class="roi-avatar av-5">AE</div>Alex</div>
+                  <div class="roi-bar"><div class="roi-fill" style="width:55%;"></div></div>
+                  <div class="roi-num">55</div>
+                </div>
+                <div class="roi-row">
+                  <div class="roi-name"><div class="roi-avatar av-6">RM</div>Riley</div>
+                  <div class="roi-bar"><div class="roi-fill low" style="width:22%;"></div></div>
+                  <div class="roi-num">22</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="insights">
+              <div class="insights-head">Insights</div>
+
+              <div class="insight-item">
+                <span class="insight-tag warn">Training</span>
+                <div class="insight-body">
+                  <p class="insight-title">Riley used HubSpot AI 3× this month</p>
+                  <p class="insight-copy">Below team avg. Suggest a 20-min OrkaTraining on Sales Agent 2.0.</p>
+                </div>
+              </div>
+
+              <div class="insight-item">
+                <span class="insight-tag save">Downgrade</span>
+                <div class="insight-body">
+                  <p class="insight-title">Sam isn't using Notion AI ($16/mo)</p>
+                  <p class="insight-copy">Zero AI activity in 30 days. Drop to free tier and save $192/yr.</p>
+                </div>
+              </div>
+
+              <div class="insight-item">
+                <span class="insight-tag up">Upsell</span>
+                <div class="insight-body">
+                  <p class="insight-title">Phelan hit Gemini's free quota</p>
+                  <p class="insight-copy">Upgrade to Gemini Advanced — 7 of your workflows would speed up.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- =============== CARD 4 — Tech Stack Companion =============== -->
+        <article class="card chat">
+          <div class="card-head">
+            <span class="card-icon">∼</span>
+            <div>
+              <h3 class="card-title">Tech Stack Companion</h3>
+              <p class="card-sub">Your augmented CTO — ask before you buy</p>
+            </div>
+            <span class="card-tag">Agentic</span>
+          </div>
+
+          <div class="chat-stage">
+            <div>
+              <div class="chat-thread">
+                <div class="msg user">
+                  <div class="msg-avatar">PX</div>
+                  <div class="msg-bubble">I just got a deal on <strong>Notion</strong>. How will this impact my current <strong>OrkaSOP</strong> and <strong>Google Doc</strong> workflows?</div>
+                </div>
+                <div class="msg ai">
+                  <div class="msg-avatar">
+                    <svg viewBox="0 0 64 64"><path d="M32 8a24 24 0 1 0 24 24 4 4 0 0 0-8 0 16 16 0 1 1-16-16 4 4 0 0 0 0-8Z" fill="#fff"/><path d="M30 6c1 9-2 17-9 22-2 1-2 4 0 5 8 1 17-4 21-13 2-5-3-15-12-14Z" fill="#0E2747"/></svg>
+                  </div>
+                  <div class="msg-bubble">Good question. Adding Notion will <strong>improve</strong> your wiki story and <strong>partially replace</strong> your Google Doc workflows — but it'll create friction with how OrkaSOP currently triggers OrkaTraining. Here's the breakdown →</div>
+                </div>
+              </div>
+
+              <div class="chat-input">
+                <input placeholder='Try: "Should we add Linear if we already use OrkaProject?"' />
+                <button class="chat-send" aria-label="Send">→</button>
+              </div>
+              <div class="chat-suggest">
+                <span class="chip">Compare HubSpot vs OrkaCRM</span>
+                <span class="chip">Where am I overpaying?</span>
+                <span class="chip">What can I automate today?</span>
+              </div>
+            </div>
+
+            <aside class="guidance">
+              <div class="guidance-head">Impact analysis · Notion</div>
+              <h4 class="guidance-title">Impact on your current stack</h4>
+
+              <div class="compat-row">
+                <span class="label">Knowledge wiki / OrkaWiki</span>
+                <span class="verdict v-improves">Improves</span>
+              </div>
+              <div class="compat-row">
+                <span class="label">Google Doc workflows</span>
+                <span class="verdict v-replaces">Replaces 60%</span>
+              </div>
+              <div class="compat-row">
+                <span class="label">OrkaSOP → OrkaTraining handoff</span>
+                <span class="verdict v-inhibits">Inhibits</span>
+              </div>
+              <div class="compat-row">
+                <span class="label">Project tracking / OrkaProject</span>
+                <span class="verdict v-improves">Improves</span>
+              </div>
+
+              <p class="guidance-foot"><strong>Recommendation:</strong> Adopt Notion for wiki + lightweight docs. Keep OrkaSOP as the system-of-record so Training automations don't break. Estimated net cost: <strong>+$48/mo</strong> after Sam's downgrade.</p>
+            </aside>
+          </div>
+        </article>
+
+      </section>
+    </main>
+  </div>
+
+  <!-- =================== DOCK =================== -->
+  <div class="dock-wrap" aria-hidden="true">
+    <div class="dock">
+      <div class="dock-icon" title="OrkaHR">
+        <svg viewBox="0 0 64 64"><path d="M32 8a24 24 0 1 0 24 24 4 4 0 0 0-8 0 16 16 0 1 1-16-16 4 4 0 0 0 0-8Z" fill="#fff"/><path d="M30 6c1 9-2 17-9 22-2 1-2 4 0 5 8 1 17-4 21-13 2-5-3-15-12-14Z" fill="#0E2747"/></svg>
+        <span class="dock-tip">OrkaHR</span>
+      </div>
+      <div class="dock-icon" title="OrkaChat">
+        <svg viewBox="0 0 64 64"><path d="M32 8a24 24 0 1 0 24 24 4 4 0 0 0-8 0 16 16 0 1 1-16-16 4 4 0 0 0 0-8Z" fill="#fff"/><path d="M30 6c1 9-2 17-9 22-2 1-2 4 0 5 8 1 17-4 21-13 2-5-3-15-12-14Z" fill="#0E2747"/></svg>
+        <span class="dock-tip">OrkaChat</span>
+      </div>
+      <div class="dock-icon" title="OrkaEval">
+        <svg viewBox="0 0 64 64"><path d="M32 8a24 24 0 1 0 24 24 4 4 0 0 0-8 0 16 16 0 1 1-16-16 4 4 0 0 0 0-8Z" fill="#fff"/><path d="M30 6c1 9-2 17-9 22-2 1-2 4 0 5 8 1 17-4 21-13 2-5-3-15-12-14Z" fill="#0E2747"/></svg>
+        <span class="dock-tip">OrkaEval</span>
+      </div>
+      <div class="dock-icon" title="OrkaSOP">
+        <svg viewBox="0 0 64 64"><path d="M32 8a24 24 0 1 0 24 24 4 4 0 0 0-8 0 16 16 0 1 1-16-16 4 4 0 0 0 0-8Z" fill="#fff"/><path d="M30 6c1 9-2 17-9 22-2 1-2 4 0 5 8 1 17-4 21-13 2-5-3-15-12-14Z" fill="#0E2747"/></svg>
+        <span class="dock-tip">OrkaSOP</span>
+      </div>
+      <div class="dock-icon" title="OrkaCRM">
+        <svg viewBox="0 0 64 64"><path d="M32 8a24 24 0 1 0 24 24 4 4 0 0 0-8 0 16 16 0 1 1-16-16 4 4 0 0 0 0-8Z" fill="#fff"/><path d="M30 6c1 9-2 17-9 22-2 1-2 4 0 5 8 1 17-4 21-13 2-5-3-15-12-14Z" fill="#0E2747"/></svg>
+        <span class="dock-tip">OrkaCRM</span>
+      </div>
+      <div class="dock-divider"></div>
+      <div class="dock-icon" title="OrkaOS Control Center">
+        <svg viewBox="0 0 64 64"><path d="M32 8a24 24 0 1 0 24 24 4 4 0 0 0-8 0 16 16 0 1 1-16-16 4 4 0 0 0 0-8Z" fill="#fff"/><path d="M30 6c1 9-2 17-9 22-2 1-2 4 0 5 8 1 17-4 21-13 2-5-3-15-12-14Z" fill="#0E2747"/></svg>
+        <span class="dock-tip">OrkaOS</span>
+      </div>
+      <div class="dock-divider"></div>
+      <div class="dock-icon ai active" title="OrkaAI">
+        <svg viewBox="0 0 64 64"><path d="M32 8a24 24 0 1 0 24 24 4 4 0 0 0-8 0 16 16 0 1 1-16-16 4 4 0 0 0 0-8Z" fill="#fff"/><path d="M30 6c1 9-2 17-9 22-2 1-2 4 0 5 8 1 17-4 21-13 2-5-3-15-12-14Z" fill="#0E2747"/></svg>
+        <span class="dock-tip">OrkaAI</span>
+      </div>
+    </div>
+  </div>
+
+</body>
+</html>
